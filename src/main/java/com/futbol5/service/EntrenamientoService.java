@@ -17,17 +17,14 @@ public class EntrenamientoService {
     private final JugadorRepository jugadorRepository;
     private final JugadorEntrenamientoRepository jugadorEntrenamientoRepository;
 
-    // Endpoint 1 - Guardar entrenamiento
     public MessageResponseDTO guardarEntrenamiento(EntrenamientoRequestDTO request) {
         MessageResponseDTO response = new MessageResponseDTO();
 
-        // Validar que el número de entrenamiento sea 1, 2 o 3
         if (request.getNumeroEntrenamiento() < 1 || request.getNumeroEntrenamiento() > 3) {
             response.setMessage("El número de entrenamiento debe ser 1, 2 o 3");
             return response;
         }
 
-        // Validar que no exista ya ese entrenamiento
         Optional<Entrenamiento> existente = entrenamientoRepository
                 .findByNumeroEntrenamiento(request.getNumeroEntrenamiento());
         if (existente.isPresent()) {
@@ -35,7 +32,6 @@ public class EntrenamientoService {
             return response;
         }
 
-        // Crear el entrenamiento
         Entrenamiento entrenamiento = new Entrenamiento();
         entrenamiento.setNumeroEntrenamiento(request.getNumeroEntrenamiento());
         entrenamiento.setFecha(LocalDateTime.now());
@@ -44,7 +40,6 @@ public class EntrenamientoService {
 
         for (JugadorRequestDTO jugadorReq : request.getJugadores()) {
 
-            // Buscar el jugador o crearlo si no existe
             Optional<Jugador> jugadorOpt = jugadorRepository.findByNombre(jugadorReq.getNombre());
             Jugador jugador;
             if (jugadorOpt.isEmpty()) {
@@ -55,7 +50,6 @@ public class EntrenamientoService {
                 jugador = jugadorOpt.get();
             }
 
-            // Calcular resultado: potencia 20% + velocidad 30% + pases 50%
             double resultado = (jugadorReq.getPotenciaTiro() * 0.20)
                     + (jugadorReq.getVelocidad() * 0.30)
                     + (jugadorReq.getPases() * 0.50);
@@ -77,11 +71,9 @@ public class EntrenamientoService {
         return response;
     }
 
-    // Endpoint 2 - Obtener equipo titular
     public Object obtenerTitulares() {
         MessageResponseDTO response = new MessageResponseDTO();
 
-        // Verificar que se hayan realizado los 3 entrenamientos
         long totalEntrenamientos = entrenamientoRepository.count();
         if (totalEntrenamientos < 3) {
             response.setMessage("No hay suficiente información. Se han realizado "
@@ -89,10 +81,8 @@ public class EntrenamientoService {
             return response;
         }
 
-        // Obtener todos los jugadores
         List<Jugador> jugadores = jugadorRepository.findAll();
 
-        // Calcular promedio de cada jugador en los 3 entrenamientos
         List<TitularResponseDTO> promedios = new ArrayList<>();
 
         for (Jugador jugador : jugadores) {
@@ -111,10 +101,7 @@ public class EntrenamientoService {
             promedios.add(titular);
         }
 
-        // Ordenar de mayor a menor promedio
         promedios.sort((a, b) -> Double.compare(b.getPromedio(), a.getPromedio()));
-
-        // Retornar los 5 mejores
         List<TitularResponseDTO> titulares = promedios.subList(0, Math.min(5, promedios.size()));
         return titulares;
     }

@@ -15,7 +15,6 @@ public class EntrenamientoController {
 
     private final EntrenamientoService entrenamientoService;
 
-    // Endpoint 1 - Guardar entrenamiento
     @PostMapping("/guardar")
     public ResponseEntity<MessageResponseDTO> guardarEntrenamiento(
             @Valid @RequestBody EntrenamientoRequestDTO request) {
@@ -29,7 +28,6 @@ public class EntrenamientoController {
         }
     }
 
-    // Endpoint 2 - Obtener titulares
     @GetMapping("/titulares")
     public ResponseEntity<Object> obtenerTitulares() {
         try {
